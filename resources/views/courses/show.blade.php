@@ -1,0 +1,73 @@
+@extends('layouts.app')
+
+@section('title', 'Course Details - Federal Polytechnic Bauchi')
+@section('page-title', 'Course Details')
+
+@section('content')
+<div class="animate-fade-in">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="form-card">
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="rounded-circle d-flex align-items-center justify-content-center text-white" style="width: 60px; height: 60px; font-size: 1.5rem; background: linear-gradient(135deg, var(--primary-green), var(--accent-green));">
+                        <i class="bi bi-book-fill"></i>
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0">{{ $course->course_name }}</h4>
+                        <p class="text-muted mb-0">{{ $course->course_code }}</p>
+                    </div>
+                </div>
+                <span class="badge-fpb badge-{{ $course->status }} mb-3 d-inline-block">{{ ucfirst($course->status) }}</span>
+                <div class="mt-3">
+                    <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-person-workspace text-success"></i><span><strong>Teacher:</strong> {{ $course->teacher ? $course->teacher->full_name : 'Not assigned' }}</span></div>
+                    <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-award text-success"></i><span><strong>Credits:</strong> {{ $course->credits }}</span></div>
+                    <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-clock text-success"></i><span><strong>Duration:</strong> {{ $course->duration_weeks }} weeks</span></div>
+                    <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-currency-dollar text-success"></i><span><strong>Fee:</strong> ₦{{ number_format($course->fee, 2) }}</span></div>
+                </div>
+                @if($course->description)
+                <div class="mt-3 pt-3 border-top">
+                    <h6 class="fw-bold">Description</h6>
+                    <p class="text-muted mb-0">{{ $course->description }}</p>
+                </div>
+                @endif
+                <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                    <a href="{{ route('courses.edit', $course) }}" class="btn-fpb btn-fpb-warning w-100"><i class="bi bi-pencil"></i> Edit</a>
+                    <a href="{{ route('courses.index') }}" class="btn-fpb btn-fpb-primary w-100"><i class="bi bi-arrow-left"></i> Back</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-8">
+            <div class="data-table">
+                <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold" style="color: var(--primary-green);"><i class="bi bi-people-fill me-2"></i>Enrolled Students</h5>
+                    <span class="badge-fpb badge-active">{{ $course->enrollments->count() }} Total</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>Student ID</th><th>Name</th><th>Enrollment Date</th><th>Status</th><th>Grade</th></tr></thead>
+                        <tbody>
+                            @forelse($course->enrollments as $enrollment)
+                            <tr>
+                                <td class="fw-bold">{{ $enrollment->student->student_id }}</td>
+                                <td>{{ $enrollment->student->full_name }}</td>
+                                <td>{{ $enrollment->enrollment_date->format('M d, Y') }}</td>
+                                <td><span class="badge-fpb badge-{{ $enrollment->status }}">{{ ucfirst($enrollment->status) }}</span></td>
+                                <td>
+                                    @if($enrollment->grade)
+                                        <span class="fw-bold {{ $enrollment->grade >= 70 ? 'text-success' : ($enrollment->grade >= 50 ? 'text-warning' : 'text-danger') }}">{{ $enrollment->grade }}%</span>
+                                    @else
+                                        <span class="text-muted">Not graded</span>
+                                    @endif
+                                </td>
+                            </tr>
+                            @empty
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No students enrolled yet</td></tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
